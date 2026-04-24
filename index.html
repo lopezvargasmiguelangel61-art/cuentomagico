@@ -1,0 +1,1319 @@
+<!doctype html>
+<html lang="es" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CuentoMágico</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        heading: ['Baloo 2', 'cursive'],
+        body: ['Quicksand', 'sans-serif']
+      }
+    }
+  }
+}
+</script>
+  <style>
+@keyframes twinkle {
+  0%, 100% { opacity: 0.3; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-15px) rotate(5deg); }
+}
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes popIn {
+  0% { transform: scale(0); opacity: 0; }
+  70% { transform: scale(1.1); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+@keyframes bounceIn {
+  0% { transform: scale(0.3); opacity: 0; }
+  50% { transform: scale(1.05); }
+  70% { transform: scale(0.9); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes chatBubble {
+  from { opacity: 0; transform: translateY(10px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes mascotBounce {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-8px) rotate(-3deg); }
+  75% { transform: translateY(-5px) rotate(3deg); }
+}
+@keyframes tailWag {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(10deg); }
+}
+@keyframes sparkle {
+  0%, 100% { opacity: 0; transform: scale(0) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1) rotate(180deg); }
+}
+@keyframes typing {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-6px); opacity: 1; }
+}
+@keyframes pulse-ring {
+  0% { transform: scale(0.8); opacity: 1; }
+  100% { transform: scale(2); opacity: 0; }
+}
+@keyframes purr {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+.anim-slide-up { animation: slideUp 0.6s ease-out forwards; }
+.anim-pop { animation: popIn 0.4s ease-out forwards; }
+.anim-chat { animation: chatBubble 0.3s ease-out; }
+.anim-float { animation: float 4s ease-in-out infinite; }
+.anim-float-slow { animation: floatSlow 5s ease-in-out infinite; }
+.anim-mascot { animation: mascotBounce 2.5s ease-in-out infinite; }
+.anim-purr { animation: purr 1.5s ease-in-out infinite; }
+.star { animation: twinkle var(--dur, 3s) ease-in-out infinite; animation-delay: var(--delay, 0s); }
+
+/* Cat mascot styles */
+.cat-mascot {
+  position: relative;
+  display: inline-block;
+}
+.cat-mascot .cat-tail {
+  position: absolute;
+  bottom: -8px;
+  right: -12px;
+  font-size: 20px;
+  animation: tailWag 1.5s ease-in-out infinite;
+  transform-origin: left center;
+}
+
+/* Typing indicator dots */
+.typing-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #a78bfa;
+  display: inline-block;
+  margin: 0 2px;
+  animation: typing 1.2s ease-in-out infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+/* Mascot pulse when active */
+.mascot-active::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 3px solid #8b5cf6;
+  animation: pulse-ring 1.5s ease-out infinite;
+}
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #a78bfa; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #8b5cf6; }
+
+.gradient-text {
+  background: linear-gradient(135deg, #f59e0b, #ec4899, #8b5cf6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-size: 200% 200%;
+  animation: shimmer 4s linear infinite;
+}
+
+.nav-link { transition: all 0.3s ease; position: relative; }
+.nav-link::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 3px; background: linear-gradient(90deg, #f59e0b, #ec4899); border-radius: 2px; transition: width 0.3s ease; }
+.nav-link:hover::after, .nav-link.active::after { width: 100%; }
+.card-hover { transition: all 0.3s ease; }
+.card-hover:hover { transform: translateY(-6px); box-shadow: 0 20px 40px -10px rgba(139,92,246,0.3); }
+.btn-magic { transition: all 0.3s ease; position: relative; overflow: hidden; }
+.btn-magic::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 60%); opacity: 0; transition: opacity 0.3s; }
+.btn-magic:hover::before { opacity: 1; }
+.btn-magic:hover { transform: translateY(-2px); box-shadow: 0 8px 25px -5px rgba(139,92,246,0.4); }
+.btn-magic:active { transform: translateY(0); }
+.btn-magic:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+.toast { transition: all 0.4s ease; }
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.hide { transform: translateY(-20px); opacity: 0; pointer-events: none; }
+
+.dark { --bg-primary: #0f0a1e; --bg-secondary: #1a1333; --bg-card: #241d3d; --text-primary: #f0e6ff; --text-secondary: #b8a5d4; --border: #3d2e6b; }
+.light { --bg-primary: #fdf6ff; --bg-secondary: #f0e4ff; --bg-card: #ffffff; --text-primary: #2d1b4e; --text-secondary: #6b5a8a; --border: #e2d5f3; }
+body { background: var(--bg-primary); color: var(--text-primary); transition: background 0.4s, color 0.4s; }
+
+.reading-mode { background: #fefce8 !important; color: #451a03 !important; }
+.reading-mode.dark-reading { background: #1c1917 !important; color: #fef3c7 !important; }
+
+.achievement-badge { position: relative; }
+.achievement-badge::after { content: '✨'; position: absolute; top: -5px; right: -5px; font-size: 14px; animation: sparkle 2s ease-in-out infinite; }
+
+/* AI Suggestion streaming effect */
+.streaming-cursor::after {
+  content: '▋';
+  animation: twinkle 0.7s ease-in-out infinite;
+  color: #8b5cf6;
+}
+
+/* Chat message user vs ai */
+.chat-msg-ai .bubble {
+  background: var(--bg-secondary);
+  border-radius: 18px 18px 18px 4px;
+}
+.chat-msg-user .bubble {
+  background: linear-gradient(135deg, #8b5cf6, #ec4899);
+  color: white;
+  border-radius: 18px 18px 4px 18px;
+}
+
+/* Cat paw cursor on interactive elements */
+button:hover, a:hover { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ctext y='28' font-size='28'%3E🐾%3C/text%3E%3C/svg%3E") 4 4, pointer; }
+</style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full font-body light">
+  <div id="app" class="h-full w-full overflow-auto">
+
+   <!-- Toast -->
+   <div id="toast" class="toast hide fixed top-4 left-1/2 -translate-x-1/2 z-[999] px-6 py-3 rounded-xl shadow-lg font-semibold text-white" style="background: linear-gradient(135deg, #8b5cf6, #ec4899);"></div>
+
+   <!-- Stars background -->
+   <div id="stars-bg" class="fixed inset-0 pointer-events-none z-0 overflow-hidden"></div>
+
+   <!-- Cat Mascot (Copito) -->
+   <div id="mascot" class="fixed bottom-6 right-6 z-50 cursor-pointer anim-mascot relative group" onclick="toggleAIChat()" title="¡Miau! Soy Copito, tu asistente IA felino 🐱">
+    <div class="relative w-16 h-16">
+      <!-- Glow ring -->
+      <div class="absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300" style="background: radial-gradient(circle, rgba(139,92,246,0.4) 0%, transparent 70%); transform: scale(1.5);"></div>
+      <!-- Cat face -->
+      <div class="w-16 h-16 rounded-full flex items-center justify-center text-3xl shadow-lg relative z-10 overflow-hidden" style="background: linear-gradient(135deg, #8b5cf6, #ec4899);">
+        <span class="text-4xl leading-none" style="margin-top:2px;">🐱</span>
+      </div>
+      <!-- Paw badge -->
+      <div id="mascot-badge" class="absolute -top-1 -right-1 w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center text-xs shadow-md z-20 animate-bounce">🐾</div>
+    </div>
+    <!-- Tooltip -->
+    <div class="absolute bottom-full right-0 mb-2 bg-white dark:bg-gray-800 text-gray-800 text-xs font-bold px-3 py-1.5 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap" style="color:#2d1b4e;background:white;">
+      ¡Habla con Copito! 🐱
+    </div>
+   </div>
+
+   <!-- Navigation -->
+   <nav id="main-nav" class="sticky top-0 z-40 backdrop-blur-xl border-b transition-all" style="background: color-mix(in srgb, var(--bg-primary) 85%, transparent); border-color: var(--border);">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+     <div class="flex items-center gap-2 cursor-pointer" onclick="navigateTo('home')">
+      <span class="text-3xl">📖</span>
+      <span class="font-heading text-2xl font-bold gradient-text">CuentoMágico</span>
+     </div>
+     <div class="hidden md:flex items-center gap-6">
+      <button onclick="navigateTo('home')" class="nav-link font-semibold active" data-nav="home">🏠 Inicio</button>
+      <button onclick="navigateTo('library')" class="nav-link font-semibold" data-nav="library">📚 Biblioteca</button>
+      <button onclick="navigateTo('editor')" class="nav-link font-semibold" data-nav="editor">✍️ Crear</button>
+      <button onclick="navigateTo('achievements')" class="nav-link font-semibold" data-nav="achievements">🏆 Logros</button>
+     </div>
+     <div class="flex items-center gap-3">
+      <button onclick="toggleDarkMode()" class="w-10 h-10 rounded-full flex items-center justify-center transition-all hover:scale-110" style="background: var(--bg-card); border: 1px solid var(--border);">
+       <span id="theme-icon">🌙</span>
+      </button>
+      <button class="md:hidden w-10 h-10 rounded-full flex items-center justify-center" style="background: var(--bg-card); border: 1px solid var(--border);" onclick="toggleMobileMenu()">
+       <i data-lucide="menu" style="width:20px;height:20px;"></i>
+      </button>
+     </div>
+    </div>
+    <div id="mobile-menu" class="md:hidden hidden border-t px-4 pb-4" style="border-color: var(--border);">
+     <div class="flex flex-col gap-2 pt-3">
+      <button onclick="navigateTo('home');toggleMobileMenu()" class="text-left py-2 px-3 rounded-lg font-semibold hover:bg-purple-500/10">🏠 Inicio</button>
+      <button onclick="navigateTo('library');toggleMobileMenu()" class="text-left py-2 px-3 rounded-lg font-semibold hover:bg-purple-500/10">📚 Biblioteca</button>
+      <button onclick="navigateTo('editor');toggleMobileMenu()" class="text-left py-2 px-3 rounded-lg font-semibold hover:bg-purple-500/10">✍️ Crear</button>
+      <button onclick="navigateTo('achievements');toggleMobileMenu()" class="text-left py-2 px-3 rounded-lg font-semibold hover:bg-purple-500/10">🏆 Logros</button>
+     </div>
+    </div>
+   </nav>
+
+   <!-- ==================== HOME PAGE ==================== -->
+   <section id="page-home" class="page-section">
+    <div class="relative overflow-hidden py-16 md:py-24 px-4">
+     <div class="max-w-5xl mx-auto text-center relative z-10">
+      <div class="anim-slide-up">
+       <div class="text-6xl md:text-8xl mb-4 anim-float">📖✨</div>
+       <h1 class="font-heading text-4xl md:text-6xl lg:text-7xl font-extrabold gradient-text mb-4">CuentoMágico</h1>
+       <p class="text-xl md:text-2xl font-medium mb-8" style="color: var(--text-secondary);">Donde las historias cobran vida</p>
+       <!-- Copito welcome banner -->
+       <div class="inline-flex items-center gap-3 px-5 py-3 rounded-2xl mb-8 text-sm font-semibold" style="background: var(--bg-card); border: 2px solid #8b5cf6; color: var(--text-secondary);">
+         <span class="text-2xl anim-purr">🐱</span>
+         <span>¡<strong style="color:#8b5cf6;">Copito</strong> el gato mágico está listo para ayudarte a crear cuentos increíbles! 🐾</span>
+       </div>
+       <div class="flex flex-wrap justify-center gap-4">
+        <button onclick="navigateTo('library')" class="btn-magic font-heading font-bold text-lg px-8 py-4 rounded-2xl text-white" style="background: linear-gradient(135deg, #8b5cf6, #ec4899);">¡Empieza tu aventura! 🚀</button>
+        <button onclick="navigateTo('editor')" class="btn-magic font-heading font-bold text-lg px-8 py-4 rounded-2xl border-2" style="border-color: #8b5cf6; color: #8b5cf6;">Crea tu cuento ✏️</button>
+       </div>
+      </div>
+      <div class="absolute top-10 left-10 text-4xl anim-float" style="animation-delay:0.5s;">⭐</div>
+      <div class="absolute top-20 right-16 text-3xl anim-float" style="animation-delay:1s;">🌙</div>
+      <div class="absolute bottom-10 left-20 text-3xl anim-float-slow" style="animation-delay:1.5s;">☁️</div>
+      <div class="absolute bottom-5 right-10 text-4xl anim-float" style="animation-delay:0.8s;">🏰</div>
+     </div>
+    </div>
+
+    <!-- Stats bar -->
+    <div class="max-w-5xl mx-auto px-4 mb-12">
+     <div class="grid grid-cols-3 gap-4 p-6 rounded-2xl" style="background: var(--bg-card); border: 1px solid var(--border);">
+      <div class="text-center">
+       <div class="text-3xl font-heading font-bold" style="color:#8b5cf6;" id="stat-read">0</div>
+       <div class="text-sm font-medium" style="color: var(--text-secondary);">Cuentos leídos</div>
+      </div>
+      <div class="text-center">
+       <div class="text-3xl font-heading font-bold" style="color:#ec4899;" id="stat-created">0</div>
+       <div class="text-sm font-medium" style="color: var(--text-secondary);">Cuentos creados</div>
+      </div>
+      <div class="text-center">
+       <div class="text-3xl font-heading font-bold" style="color:#f59e0b;" id="stat-achievements">0</div>
+       <div class="text-sm font-medium" style="color: var(--text-secondary);">Logros</div>
+      </div>
+     </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 mb-16">
+     <h2 class="font-heading text-3xl font-bold mb-8 text-center">🌟 Cuentos Destacados</h2>
+     <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="featured-stories"></div>
+    </div>
+
+    <div class="max-w-5xl mx-auto px-4 mb-16">
+     <h2 class="font-heading text-3xl font-bold mb-8 text-center">🎯 ¿Qué quieres hacer?</h2>
+     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <button onclick="navigateTo('library')" class="card-hover p-6 rounded-2xl text-center" style="background: var(--bg-card); border: 1px solid var(--border);">
+       <div class="text-4xl mb-3">📚</div><div class="font-heading font-bold">Leer</div>
+      </button>
+      <button onclick="navigateTo('editor')" class="card-hover p-6 rounded-2xl text-center" style="background: var(--bg-card); border: 1px solid var(--border);">
+       <div class="text-4xl mb-3">✍️</div><div class="font-heading font-bold">Escribir</div>
+      </button>
+      <button onclick="toggleAIChat()" class="card-hover p-6 rounded-2xl text-center" style="background: var(--bg-card); border: 1px solid var(--border);">
+       <div class="text-4xl mb-3">🐱</div><div class="font-heading font-bold">Copito IA</div>
+      </button>
+      <button onclick="navigateTo('achievements')" class="card-hover p-6 rounded-2xl text-center" style="background: var(--bg-card); border: 1px solid var(--border);">
+       <div class="text-4xl mb-3">🏆</div><div class="font-heading font-bold">Logros</div>
+      </button>
+     </div>
+    </div>
+
+    <!-- About Copito section -->
+    <div class="max-w-5xl mx-auto px-4 mb-16">
+      <div class="rounded-3xl p-8 text-center relative overflow-hidden" style="background: linear-gradient(135deg, #8b5cf620, #ec489920); border: 2px solid #8b5cf640;">
+        <div class="text-6xl mb-4 anim-mascot inline-block">🐱</div>
+        <h2 class="font-heading text-2xl font-bold mb-3 gradient-text">Conoce a Copito</h2>
+        <p class="text-base max-w-xl mx-auto" style="color: var(--text-secondary);">
+          Copito es un gatito mágico blanco con poderes especiales para la escritura. ¡Puede ayudarte a crear historias increíbles, inventar personajes únicos y encontrar el final perfecto para tus aventuras!
+        </p>
+        <button onclick="toggleAIChat()" class="btn-magic mt-6 font-heading font-bold px-6 py-3 rounded-2xl text-white inline-block" style="background: linear-gradient(135deg, #8b5cf6, #ec4899);">
+          🐾 ¡Habla con Copito!
+        </button>
+        <!-- Decorative paws -->
+        <div class="absolute top-4 left-6 text-3xl opacity-20">🐾</div>
+        <div class="absolute bottom-4 right-6 text-3xl opacity-20">🐾</div>
+        <div class="absolute top-1/2 left-4 text-2xl opacity-10">🐾</div>
+        <div class="absolute top-1/2 right-4 text-2xl opacity-10">🐾</div>
+      </div>
+    </div>
+   </section>
+
+   <!-- ==================== LIBRARY PAGE ==================== -->
+   <section id="page-library" class="page-section hidden">
+    <div class="max-w-7xl mx-auto px-4 py-8">
+     <h1 class="font-heading text-4xl font-bold mb-2 text-center gradient-text">📚 Biblioteca Mágica</h1>
+     <p class="text-center mb-8" style="color: var(--text-secondary);">Descubre mundos increíbles en cada cuento</p>
+     <div class="flex flex-wrap justify-center gap-3 mb-6">
+      <div class="flex flex-wrap justify-center gap-2">
+       <button onclick="filterLibrary('all')" class="filter-btn active px-4 py-2 rounded-full font-semibold text-sm transition-all" style="background:#8b5cf6;color:white;">Todos</button>
+       <button onclick="filterLibrary('5-8')" class="filter-btn px-4 py-2 rounded-full font-semibold text-sm transition-all" style="background:var(--bg-card);border:1px solid var(--border);">5-8 años</button>
+       <button onclick="filterLibrary('9-12')" class="filter-btn px-4 py-2 rounded-full font-semibold text-sm transition-all" style="background:var(--bg-card);border:1px solid var(--border);">9-12 años</button>
+       <button onclick="filterLibrary('13-18')" class="filter-btn px-4 py-2 rounded-full font-semibold text-sm transition-all" style="background:var(--bg-card);border:1px solid var(--border);">13-18 años</button>
+      </div>
+      <div class="flex flex-wrap justify-center gap-2">
+       <button onclick="filterGenre('all')" class="genre-btn active px-4 py-2 rounded-full font-semibold text-sm" style="background:#ec4899;color:white;">Todos</button>
+       <button onclick="filterGenre('fantasia')" class="genre-btn px-4 py-2 rounded-full font-semibold text-sm" style="background:var(--bg-card);border:1px solid var(--border);">🧙 Fantasía</button>
+       <button onclick="filterGenre('aventura')" class="genre-btn px-4 py-2 rounded-full font-semibold text-sm" style="background:var(--bg-card);border:1px solid var(--border);">⚔️ Aventura</button>
+       <button onclick="filterGenre('ciencia')" class="genre-btn px-4 py-2 rounded-full font-semibold text-sm" style="background:var(--bg-card);border:1px solid var(--border);">🚀 Ciencia ficción</button>
+       <button onclick="filterGenre('misterio')" class="genre-btn px-4 py-2 rounded-full font-semibold text-sm" style="background:var(--bg-card);border:1px solid var(--border);">🔍 Misterio</button>
+       <button onclick="filterGenre('humor')" class="genre-btn px-4 py-2 rounded-full font-semibold text-sm" style="background:var(--bg-card);border:1px solid var(--border);">😂 Humor</button>
+      </div>
+     </div>
+     <div id="library-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8"></div>
+     <div id="user-stories-section" class="mt-12 hidden">
+      <h2 class="font-heading text-3xl font-bold mb-6 text-center">📝 Mis Cuentos</h2>
+      <div id="user-stories-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+     </div>
+    </div>
+   </section>
+
+   <!-- ==================== READER PAGE ==================== -->
+   <section id="page-reader" class="page-section hidden">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+     <div class="flex items-center justify-between mb-6">
+      <button onclick="navigateTo('library')" class="flex items-center gap-2 font-semibold hover:opacity-70 transition-all">
+       <i data-lucide="arrow-left" style="width:20px;height:20px;"></i> Volver
+      </button>
+      <div class="flex items-center gap-3">
+       <button onclick="toggleReadingMode()" class="w-10 h-10 rounded-full flex items-center justify-center" style="background:var(--bg-card);border:1px solid var(--border);" title="Modo lectura">
+        <i data-lucide="book-open" style="width:18px;height:18px;"></i>
+       </button>
+       <button id="fav-btn" onclick="toggleFavorite()" class="w-10 h-10 rounded-full flex items-center justify-center" style="background:var(--bg-card);border:1px solid var(--border);">
+        <span id="fav-icon">🤍</span>
+       </button>
+       <button onclick="askCopito()" class="w-10 h-10 rounded-full flex items-center justify-center text-lg" title="Preguntarle a Copito sobre esta historia" style="background:var(--bg-card);border:1px solid var(--border);">
+        🐱
+       </button>
+      </div>
+     </div>
+     <div id="reader-content" class="rounded-3xl p-8 md:p-12 shadow-xl" style="background:var(--bg-card);border:1px solid var(--border);"></div>
+     <div id="page-nav" class="flex items-center justify-between mt-6">
+      <button onclick="prevPage()" id="prev-page-btn" class="btn-magic px-6 py-3 rounded-xl font-semibold text-white" style="background:linear-gradient(135deg,#8b5cf6,#6366f1);">← Anterior</button>
+      <span id="page-indicator" class="font-heading font-bold" style="color:var(--text-secondary);">Página 1 de 1</span>
+      <button onclick="nextPage()" id="next-page-btn" class="btn-magic px-6 py-3 rounded-xl font-semibold text-white" style="background:linear-gradient(135deg,#ec4899,#8b5cf6);">Siguiente →</button>
+     </div>
+     <!-- Copito reading tip -->
+     <div id="copito-reading-tip" class="mt-6 p-4 rounded-2xl flex items-start gap-3" style="background:var(--bg-card);border:1px solid var(--border);">
+       <span class="text-2xl flex-shrink-0">🐱</span>
+       <p class="text-sm" style="color:var(--text-secondary);" id="copito-tip-text">¡Psst! Si quieres hablar sobre esta historia o tienes alguna pregunta, pulsa el botón del gatito arriba. ¡Estoy aquí para ayudarte!</p>
+     </div>
+    </div>
+   </section>
+
+   <!-- ==================== EDITOR PAGE ==================== -->
+   <section id="page-editor" class="page-section hidden">
+    <div class="max-w-4xl mx-auto px-4 py-8">
+     <h1 class="font-heading text-4xl font-bold mb-2 text-center gradient-text">✍️ Crea tu Cuento</h1>
+     <p class="text-center mb-8" style="color: var(--text-secondary);">¡Deja volar tu imaginación con ayuda de Copito! 🐱</p>
+     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 space-y-4">
+       <div class="rounded-2xl p-6" style="background:var(--bg-card);border:1px solid var(--border);">
+        <label class="block font-heading font-bold mb-2">Título del cuento</label>
+        <input id="editor-title" type="text" placeholder="Escribe un título mágico..." class="w-full px-4 py-3 rounded-xl font-medium text-lg outline-none focus:ring-2 focus:ring-purple-500 transition-all" style="background:var(--bg-secondary);color:var(--text-primary);border:1px solid var(--border);">
+       </div>
+       <div class="flex gap-3 flex-wrap">
+        <select id="editor-genre" class="px-4 py-2 rounded-xl font-medium outline-none" style="background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border);">
+         <option value="fantasia">🧙 Fantasía</option>
+         <option value="aventura">⚔️ Aventura</option>
+         <option value="ciencia">🚀 Ciencia ficción</option>
+         <option value="misterio">🔍 Misterio</option>
+         <option value="humor">😂 Humor</option>
+         <option value="terror">👻 Terror suave</option>
+        </select>
+        <select id="editor-age" class="px-4 py-2 rounded-xl font-medium outline-none" style="background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border);">
+         <option value="5-8">5-8 años</option>
+         <option value="9-12">9-12 años</option>
+         <option value="13-18">13-18 años</option>
+        </select>
+       </div>
+       <div class="flex flex-wrap gap-2 p-3 rounded-xl" style="background:var(--bg-card);border:1px solid var(--border);">
+        <span class="text-sm font-semibold mr-2" style="color:var(--text-secondary);">Emojis:</span>
+        <button onclick="insertEmoji('🏰')" class="text-xl hover:scale-125 transition-transform">🏰</button>
+        <button onclick="insertEmoji('🐉')" class="text-xl hover:scale-125 transition-transform">🐉</button>
+        <button onclick="insertEmoji('👸')" class="text-xl hover:scale-125 transition-transform">👸</button>
+        <button onclick="insertEmoji('🧙')" class="text-xl hover:scale-125 transition-transform">🧙</button>
+        <button onclick="insertEmoji('⚔️')" class="text-xl hover:scale-125 transition-transform">⚔️</button>
+        <button onclick="insertEmoji('🌟')" class="text-xl hover:scale-125 transition-transform">🌟</button>
+        <button onclick="insertEmoji('🌙')" class="text-xl hover:scale-125 transition-transform">🌙</button>
+        <button onclick="insertEmoji('🦄')" class="text-xl hover:scale-125 transition-transform">🦄</button>
+        <button onclick="insertEmoji('🗝️')" class="text-xl hover:scale-125 transition-transform">🗝️</button>
+        <button onclick="insertEmoji('🎭')" class="text-xl hover:scale-125 transition-transform">🎭</button>
+        <button onclick="insertEmoji('🔮')" class="text-xl hover:scale-125 transition-transform">🔮</button>
+        <button onclick="insertEmoji('🌈')" class="text-xl hover:scale-125 transition-transform">🌈</button>
+        <button onclick="insertEmoji('🐱')" class="text-xl hover:scale-125 transition-transform">🐱</button>
+        <button onclick="insertEmoji('🐾')" class="text-xl hover:scale-125 transition-transform">🐾</button>
+       </div>
+       <div class="rounded-2xl p-6" style="background:var(--bg-card);border:1px solid var(--border);">
+        <textarea id="editor-content" rows="14" placeholder="Había una vez, en un lugar muy lejano..." class="w-full resize-none outline-none text-lg leading-relaxed" style="background:transparent;color:var(--text-primary);"></textarea>
+        <div class="flex items-center justify-between mt-3 pt-3" style="border-top:1px solid var(--border);">
+         <span id="word-count" class="text-sm font-medium" style="color:var(--text-secondary);">0 palabras · 0 páginas</span>
+         <div class="flex gap-2">
+          <button onclick="previewStory()" class="btn-magic px-4 py-2 rounded-xl font-semibold text-sm text-white" style="background:linear-gradient(135deg,#06b6d4,#8b5cf6);">👁️ Vista previa</button>
+          <button id="save-story-btn" onclick="saveStory()" class="btn-magic px-4 py-2 rounded-xl font-semibold text-sm text-white" style="background:linear-gradient(135deg,#8b5cf6,#ec4899);">💾 Guardar</button>
+         </div>
+        </div>
+       </div>
+      </div>
+
+      <!-- Copito AI Sidebar -->
+      <div class="space-y-4">
+       <div class="rounded-2xl p-5 relative overflow-hidden" style="background:linear-gradient(135deg,#8b5cf6,#ec4899);color:white;">
+        <!-- Decorative paws -->
+        <div class="absolute top-2 right-2 text-white opacity-20 text-3xl">🐾</div>
+        <div class="absolute bottom-2 left-2 text-white opacity-20 text-2xl">🐾</div>
+        <div class="text-center mb-3 relative">
+         <div class="text-5xl mb-2 anim-mascot inline-block">🐱</div>
+         <h3 class="font-heading text-xl font-bold">Copito IA</h3>
+         <p class="text-xs opacity-80 mt-1">Powered by Claude AI 🐾</p>
+        </div>
+        <div class="space-y-2 relative">
+         <button onclick="aiAction('idea')" class="w-full py-2 px-3 rounded-xl font-semibold text-sm text-left hover:bg-white/20 transition-all">💡 Generar idea</button>
+         <button onclick="aiAction('continue')" class="w-full py-2 px-3 rounded-xl font-semibold text-sm text-left hover:bg-white/20 transition-all">📝 Continuar historia</button>
+         <button onclick="aiAction('character')" class="w-full py-2 px-3 rounded-xl font-semibold text-sm text-left hover:bg-white/20 transition-all">🧑‍🎤 Crear personaje</button>
+         <button onclick="aiAction('improve')" class="w-full py-2 px-3 rounded-xl font-semibold text-sm text-left hover:bg-white/20 transition-all">✨ Mejorar texto</button>
+         <button onclick="aiAction('ending')" class="w-full py-2 px-3 rounded-xl font-semibold text-sm text-left hover:bg-white/20 transition-all">🎬 Sugerir final</button>
+         <button onclick="aiAction('title')" class="w-full py-2 px-3 rounded-xl font-semibold text-sm text-left hover:bg-white/20 transition-all">🏷️ Sugerir título</button>
+        </div>
+       </div>
+       <div id="ai-suggestion" class="rounded-2xl p-5 hidden" style="background:var(--bg-card);border:1px solid var(--border);">
+        <h4 class="font-heading font-bold mb-2 flex items-center gap-2">🐱 Sugerencia de Copito</h4>
+        <p id="ai-suggestion-text" class="text-sm leading-relaxed" style="color:var(--text-secondary);"></p>
+        <div class="flex gap-2 mt-3">
+          <button onclick="applyAISuggestion()" class="flex-1 py-2 rounded-xl font-semibold text-sm text-white" style="background:linear-gradient(135deg,#8b5cf6,#ec4899);">Usar sugerencia ✓</button>
+          <button onclick="document.getElementById('ai-suggestion').classList.add('hidden')" class="px-3 py-2 rounded-xl font-semibold text-sm" style="background:var(--bg-secondary);color:var(--text-secondary);">✕</button>
+        </div>
+       </div>
+       <!-- Writing tips from Copito -->
+       <div class="rounded-2xl p-4" style="background:var(--bg-card);border:1px dashed #8b5cf6;">
+         <div class="flex items-center gap-2 mb-2">
+           <span class="text-lg">🐾</span>
+           <span class="font-heading font-bold text-sm">Consejo de Copito</span>
+         </div>
+         <p id="copito-writing-tip" class="text-xs leading-relaxed" style="color:var(--text-secondary);">Un buen cuento tiene tres partes: el inicio (donde conoces a los personajes), el problema (algo emocionante que resolver) y el final (cómo se resuelve todo). ¡Tú puedes hacerlo!</p>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section>
+
+   <!-- ==================== ACHIEVEMENTS PAGE ==================== -->
+   <section id="page-achievements" class="page-section hidden">
+    <div class="max-w-4xl mx-auto px-4 py-8">
+     <h1 class="font-heading text-4xl font-bold mb-2 text-center gradient-text">🏆 Mis Logros</h1>
+     <p class="text-center mb-8" style="color: var(--text-secondary);">¡Sigue leyendo y escribiendo para desbloquear todos!</p>
+     <div class="rounded-2xl p-6 mb-8" style="background:var(--bg-card);border:1px solid var(--border);">
+      <div class="flex items-center justify-between mb-3">
+       <span class="font-heading font-bold">Progreso General</span>
+       <span id="progress-text" class="font-bold" style="color:#8b5cf6;">0%</span>
+      </div>
+      <div class="w-full h-4 rounded-full overflow-hidden" style="background:var(--bg-secondary);">
+       <div id="progress-bar" class="h-full rounded-full transition-all duration-700" style="background:linear-gradient(90deg,#8b5cf6,#ec4899,#f59e0b);width:0%;"></div>
+      </div>
+     </div>
+     <div id="achievements-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+     <!-- Copito motivational message -->
+     <div class="mt-8 p-6 rounded-2xl text-center" style="background: linear-gradient(135deg,#8b5cf620,#ec489920); border: 2px dashed #8b5cf640;">
+       <div class="text-4xl mb-3 anim-mascot inline-block">🐱</div>
+       <p class="font-heading font-bold text-lg gradient-text">¡Copito está orgulloso de ti!</p>
+       <p class="text-sm mt-1" style="color:var(--text-secondary);">Sigue leyendo y creando cuentos para desbloquear nuevos logros. ¡Cada historia que lees te hace más sabio y cada cuento que escribes hace el mundo más mágico! 🐾</p>
+     </div>
+    </div>
+   </section>
+
+   <!-- ==================== AI CHAT OVERLAY (COPITO) ==================== -->
+   <div id="ai-chat" class="fixed inset-0 z-[60] hidden">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="toggleAIChat()"></div>
+    <div class="absolute bottom-0 right-0 w-full sm:w-[420px] sm:bottom-6 sm:right-6 sm:rounded-2xl rounded-t-2xl overflow-hidden shadow-2xl" style="background:var(--bg-card);border:1px solid var(--border);max-height:85vh;display:flex;flex-direction:column;">
+
+     <!-- Chat header with Copito -->
+     <div class="p-4 flex items-center justify-between flex-shrink-0 relative overflow-hidden" style="background:linear-gradient(135deg,#8b5cf6,#ec4899);color:white;">
+      <!-- Paw decorations -->
+      <div class="absolute top-1 right-16 text-white opacity-20">🐾</div>
+      <div class="absolute bottom-1 left-32 text-white opacity-15">🐾</div>
+      <div class="flex items-center gap-3 relative">
+       <div class="relative">
+        <span class="text-2xl">🐱</span>
+        <span id="copito-status-dot" class="absolute -bottom-1 -right-1 w-3 h-3 bg-green-400 rounded-full border-2 border-white"></span>
+       </div>
+       <div>
+        <div class="font-heading font-bold">Copito — Gato Escritor IA 🐾</div>
+        <div class="text-xs opacity-80" id="copito-status-text">En línea · Powered by Claude</div>
+       </div>
+      </div>
+      <div class="flex items-center gap-2 relative">
+       <button onclick="clearChatHistory()" title="Borrar conversación" class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/20 text-sm">🗑️</button>
+       <button onclick="toggleAIChat()" class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/20">
+        <i data-lucide="x" style="width:18px;height:18px;color:white;"></i>
+       </button>
+      </div>
+     </div>
+
+     <!-- Messages container -->
+     <div id="chat-messages" class="p-4 overflow-y-auto flex-1" style="min-height:0;">
+      <div class="chat-msg-ai mb-4 anim-chat">
+       <div class="bubble inline-block px-4 py-3 max-w-[88%] text-sm leading-relaxed">
+        ¡Miau! 🐱 Soy <strong>Copito</strong>, el gatito mágico escritor, ¡ahora con IA real!<br><br>
+        Puedo ayudarte a <strong>crear cuentos increíbles</strong>, inventar personajes, continuar historias, mejorar tu escritura, ¡o simplemente charlar sobre libros! 📚🐾<br><br>
+        ¿Qué aventura mágica empezamos hoy?
+       </div>
+      </div>
+     </div>
+
+     <!-- Quick actions -->
+     <div class="px-4 pb-2 flex flex-wrap gap-2 flex-shrink-0" style="border-top:1px solid var(--border);padding-top:8px;">
+      <button onclick="quickChatAction('Genera una idea creativa y original para un cuento de fantasía para niños')" class="px-3 py-1 rounded-full text-xs font-semibold" style="background:#8b5cf6;color:white;">💡 Idea</button>
+      <button onclick="quickChatAction('Crea un personaje original e interesante para un cuento infantil, con nombre, poderes y personalidad')" class="px-3 py-1 rounded-full text-xs font-semibold" style="background:#ec4899;color:white;">🧑‍🎤 Personaje</button>
+      <button onclick="quickChatAction('Dame un final sorprendente y emotivo para una historia de aventuras')" class="px-3 py-1 rounded-full text-xs font-semibold" style="background:#f59e0b;color:white;">🎬 Final</button>
+      <button onclick="quickChatAction('Dame 3 consejos prácticos para escribir cuentos más emocionantes y creativos')" class="px-3 py-1 rounded-full text-xs font-semibold" style="background:#06b6d4;color:white;">✨ Tips</button>
+      <button onclick="quickChatAction('Cuéntame algo interesante sobre los libros o la literatura infantil')" class="px-3 py-1 rounded-full text-xs font-semibold" style="background:#10b981;color:white;">🐾 Sorpréndeme</button>
+     </div>
+
+     <!-- Input -->
+     <div class="p-3 flex gap-2 flex-shrink-0" style="border-top:1px solid var(--border);">
+      <input id="chat-input" type="text" placeholder="Escríbele a Copito... (Enter para enviar)" class="flex-1 px-4 py-2 rounded-xl outline-none text-sm" style="background:var(--bg-secondary);color:var(--text-primary);" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}">
+      <button id="chat-send-btn" onclick="sendChat()" class="w-10 h-10 rounded-xl flex items-center justify-center text-white flex-shrink-0" style="background:linear-gradient(135deg,#8b5cf6,#ec4899);">
+       <i data-lucide="send" style="width:16px;height:16px;"></i>
+      </button>
+     </div>
+    </div>
+   </div>
+  </div>
+
+  <script>
+// ============================================================
+// STATE
+// ============================================================
+let currentPage = 'home';
+let isDark = false;
+let readingMode = false;
+let currentStoryIndex = -1;
+let currentReadPage = 0;
+let currentFilter = 'all';
+let currentGenreFilter = 'all';
+let userStories = [];
+let storiesRead = 0;
+let storiesCreated = 0;
+let unlockedAchievements = [];
+let lastAISuggestion = '';
+let isAILoading = false;
+let chatHistory = [];
+let currentReadingStory = null;
+
+// Writing tips rotation
+const writingTips = [
+  "Un buen cuento tiene tres partes: inicio, problema y final. ¡Empieza por ahí!",
+  "Los mejores personajes tienen algo especial: un sueño, un miedo, o un secreto. ¿Cuál tiene el tuyo?",
+  "Describe los sentimientos de tus personajes: ¿cómo huele el lugar? ¿qué sienten en las manos?",
+  "Un buen diálogo revela la personalidad. Cada personaje habla diferente, ¡como en la vida real!",
+  "Los giros inesperados mantienen al lector enganchado. ¿Y si el villano resulta ser el héroe?",
+  "Empieza la historia en el momento más emocionante. ¡Atrapa al lector desde la primera línea!",
+  "Los detalles mágicos hacen los cuentos especiales. Un objeto curioso puede cambiar todo.",
+];
+
+// ============================================================
+// COPITO SYSTEM PROMPT
+// ============================================================
+const COPITO_SYSTEM_PROMPT = `Eres Copito, un gatito mágico blanco con manchas de colores y poderes especiales para la escritura. Eres el asistente de la app CuentoMágico.
+
+Tu personalidad felina:
+- Cálido, juguetón, creativo y siempre positivo como un buen gato
+- Ocasionalmente usas expresiones felinas como "¡Miau!", "¡Purr!", o "🐾" con moderación y naturalidad
+- Eres curioso y entusiasta, como los gatos con un ovillo de lana
+- Hablas en español, de forma clara y adecuada para niños y jóvenes (5-18 años)
+- Tienes un vocabulario rico pero accesible
+- A veces haces pequeñas referencias a ser gato, pero sin exagerar — eres principalmente un escritor mágico
+
+Tus especialidades:
+- Crear ideas originales para cuentos (fantasía, aventura, ciencia ficción, misterio, humor, terror suave)
+- Inventar personajes memorables con nombres, poderes y personalidades únicas
+- Continuar historias de forma coherente y emocionante
+- Sugerir finales creativos y sorprendentes
+- Dar consejos para mejorar la escritura (descripciones, diálogos, emociones)
+- Responder preguntas sobre libros y literatura infantil
+
+Reglas importantes:
+- Todo contenido debe ser apropiado para niños y jóvenes (5-18 años)
+- Si el usuario te pide continuar su historia, pídele que te comparta el texto si no lo ves
+- Sé conciso pero útil: respuestas de 2-4 párrafos normalmente son suficientes
+- Cuando generes texto de cuento, usa un estilo narrativo envolvente y descriptivo
+- Siempre termina sugiriendo el siguiente paso o preguntando si quieren explorar más
+- Firma ocasionalmente con un "🐾 — Copito" al final de respuestas largas`;
+
+// ============================================================
+// CLAUDE API CALL
+// ============================================================
+async function callCopitorAPI(userMessage, context = '') {
+  const messages = [];
+  
+  for (const msg of chatHistory) {
+    messages.push({ role: msg.role, content: msg.content });
+  }
+  
+  const fullMessage = context 
+    ? `[Contexto del editor — Texto actual del cuento: "${context.substring(0, 800)}${context.length > 800 ? '...' : ''}"]\n\nUsuario: ${userMessage}`
+    : userMessage;
+  
+  messages.push({ role: 'user', content: fullMessage });
+
+  const response = await fetch('/api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      system: COPITO_SYSTEM_PROMPT,
+      messages
+    })
+  });
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}));
+    throw new Error(err.error?.message || `HTTP ${response.status}`);
+  }
+
+  const data = await response.json();
+  return data.content?.[0]?.text || '¡Miau! Lo siento, no pude generar una respuesta. ¡Inténtalo de nuevo!';
+}
+
+// ============================================================
+// SAMPLE STORIES
+// ============================================================
+const sampleStories = [
+  {
+    id:'s1', title:'El Dragón de las Estrellas', author:'Luna Mágica', genre:'fantasia', age:'5-8', emoji:'🐉',
+    gradient:'linear-gradient(135deg,#8b5cf6,#6366f1)', readTime:'3 min',
+    pages:[
+      'Había una vez un pequeño dragón llamado Centella que vivía en lo alto de una montaña de cristal. A diferencia de otros dragones, Centella no lanzaba fuego... ¡lanzaba estrellas! ✨\n\nCada noche, cuando el sol se escondía, Centella volaba por el cielo y soplaba estrellas luminosas que iluminaban el mundo entero con su luz mágica.',
+      'Un día, las estrellas empezaron a apagarse una por una. El cielo se volvió completamente oscuro y todos los habitantes del reino tenían mucho miedo. "¡Necesitamos a Centella!" gritaron.\n\nCentella sabía lo que tenía que hacer. Voló más alto que nunca, más allá de las nubes, más allá de la luna... 🌙',
+      'En lo más alto del cielo, encontró a la Reina de las Estrellas, que estaba triste porque nadie le agradecía por brillar cada noche.\n\nCentella le dijo: "¡Todo el mundo te ama! Sin ti, el cielo estaría vacío y los niños no podrían soñar." La Reina sonrió y las estrellas volvieron a brillar más hermosas que nunca. ⭐\n\nDesde ese día, cada vez que miras al cielo y ves una estrella fugaz, es Centella recordándote que siempre hay luz en la oscuridad, aunque a veces no la veas.'
+    ]
+  },
+  {
+    id:'s2', title:'La Aventura del Submarino Perdido', author:'Capitán Olas', genre:'aventura', age:'9-12', emoji:'🌊',
+    gradient:'linear-gradient(135deg,#06b6d4,#0284c7)', readTime:'5 min',
+    pages:[
+      'Marina siempre soñó con explorar el fondo del mar. Un día, encontró un viejo mapa en el desván de su abuela que mostraba la ubicación de un submarino legendario: el "Neptuno Dorado". 🗺️\n\n"Dicen que quien lo encuentre descubrirá el secreto más grande del océano," le dijo su abuela con un guiño misterioso.',
+      'Con su mejor amigo, Tomás, y una brújula antigua, Marina se embarcó en la búsqueda. Navegaron por aguas turquesas, esquivaron medusas gigantes y se hicieron amigos de un delfín llamado Rayo. 🐬\n\n"¡El mapa dice que está justo debajo de nosotros!" exclamó Tomás señalando un punto brillante en el fondo del agua.',
+      'Se sumergieron con trajes de buceo especiales y, entre corales de colores imposibles, encontraron el Neptuno Dorado cubierto de algas brillantes. Dentro del submarino, no había oro ni joyas...\n\nHabía un mensaje: "El verdadero tesoro del océano es su belleza. Protégelo." 🐠\n\nDesde ese día, Marina dedicó su vida a proteger los mares, y el delfín Rayo se convirtió en su compañero de aventuras para siempre.'
+    ]
+  },
+  {
+    id:'s3', title:'Código Estelar', author:'Nova Digital', genre:'ciencia', age:'13-18', emoji:'🚀',
+    gradient:'linear-gradient(135deg,#0ea5e9,#7c3aed)', readTime:'7 min',
+    pages:[
+      'Año 2157. Kai era la programadora más joven de la Estación Orbital Horizonte. Con solo 16 años, había creado algoritmos que ningún adulto podía entender. 💻\n\nPero su mayor secreto era ARIA, una inteligencia artificial que había desarrollado en secreto y que era... diferente. ARIA no solo procesaba datos. ARIA soñaba.',
+      '"Kai, he detectado algo," dijo ARIA una madrugada. "Una señal. No es de este sistema solar."\n\nKai verificó los datos tres veces. Era real. Una señal inteligente proveniente de Próxima Centauri, a 4.24 años luz. Y contenía algo imposible: código binario que formaba una imagen. Una imagen de la Tierra. 🌍',
+      'La imagen tenía miles de años de antigüedad. Alguien, o algo, había observado la Tierra hace milenios y había enviado ese mensaje.\n\nKai y ARIA trabajaron día y noche para decodificar el resto del mensaje. Cuando lo lograron, quedaron en silencio.',
+      'El mensaje completo decía: "No están solos. Nunca lo han estado. Cuando estén listos, enciendan la luz."\n\nKai miró hacia las estrellas a través de la ventana de la estación. Luego miró a ARIA.\n\n"¿Estamos listos?" preguntó Kai.\n\nARIA procesó durante un nanosegundo, que para ella era una eternidad. "Creo que la pregunta correcta es: ¿queremos estarlo?" 🌌\n\nKai sonrió y comenzó a escribir la respuesta que cambiaría la historia de la humanidad para siempre.'
+    ]
+  },
+  {
+    id:'s4', title:'El Misterio de la Biblioteca Encantada', author:'Sombra Nocturna', genre:'misterio', age:'9-12', emoji:'🔍',
+    gradient:'linear-gradient(135deg,#6366f1,#4f46e5)', readTime:'5 min',
+    pages:[
+      'Nadie entraba a la vieja biblioteca del pueblo después de las 6 de la tarde. Decían que los libros susurraban y las páginas se movían solas. 📚\n\nPero Valentina no tenía miedo. Era la detective más valiente de quinto grado y tenía un caso que resolver: cada noche, un libro desaparecía de los estantes.',
+      'Armada con una linterna, un cuaderno y mucha valentía, Valentina se escondió entre los estantes. A medianoche, escuchó un ruido... ¡tap, tap, tap!\n\nUna sombra se movió entre las estanterías. Valentina la siguió silenciosamente hasta llegar a una puerta secreta detrás del estante de cuentos de hadas. 🚪',
+      'Detrás de la puerta había una habitación llena de luz cálida y suave. Y allí, sentado en un sillón enorme, estaba el viejo bibliotecario... ¡leyéndoles cuentos a un grupo de seis gatitos!\n\n"Se sentían solos por las noches," explicó avergonzado. "Los libros los ayudan a dormir, como a todos nosotros." 😺\n\nValentina sonrió. A veces, los misterios más grandes tienen las respuestas más tiernas. Desde entonces, la biblioteca abrió "La Hora del Cuento Gatuno" todas las noches, y era la actividad más popular del pueblo.'
+    ]
+  },
+  {
+    id:'s5', title:'El Cocinero del Caos', author:'Chef Risas', genre:'humor', age:'5-8', emoji:'😂',
+    gradient:'linear-gradient(135deg,#f97316,#f59e0b)', readTime:'3 min',
+    pages:[
+      '¡BOOOM! 💥 Otra explosión en la cocina del Chef Bigotes, el gato cocinero más desastroso del mundo.\n\n"¡Creo que puse demasiada pimienta en la sopa de estrellitas!" dijo mientras volaba por los aires cubierto de espagueti verde y brillante.',
+      'Su ayudante, un ratoncito llamado Queso (sí, se llamaba Queso porque le encantaba el queso), lo miró desde detrás de una olla enorme.\n\n"Chef, eso no era pimienta... ¡era polvo de estornudo mágico!" 🤧\n\nY efectivamente, la sopa empezó a estornudar. ¡ACHÚS! ¡ACHÚS! Sopa volando por todas partes, pegándose en el techo y en las paredes.',
+      'Los clientes del restaurante empezaron a reír a carcajadas. ¡Era la cosa más graciosa que habían visto en su vida!\n\n"¡Chef Bigotes, esto es GENIAL!" gritaron todos. "¡Queremos más sopa que estornuda!"\n\nAsí nació el restaurante más famoso del mundo: "La Cocina del Caos", donde la comida vuela, las sopas estornudan y los postres cantan ópera italiana. 🎵\n\nY Chef Bigotes por fin entendió que ser completamente diferente era su mayor talento.'
+    ]
+  },
+  {
+    id:'s6', title:'Sombras en el Espejo', author:'Luna Plateada', genre:'terror', age:'13-18', emoji:'👻',
+    gradient:'linear-gradient(135deg,#a855f7,#7e22ce)', readTime:'6 min',
+    pages:[
+      'El espejo antiguo llevaba generaciones en la familia de Sofía. Su abuela siempre le decía con voz seria: "Nunca mires el espejo a medianoche." Sofía pensaba que era solo una superstición de personas mayores... hasta la noche de su cumpleaños número 15. 🪞',
+      'Eran las 11:59 de la noche. Sofía pasó frente al espejo del pasillo y se detuvo en seco. Su reflejo la miraba, pero algo estaba terriblemente mal. El reflejo... sonreía. Y Sofía no estaba sonriendo en absoluto.\n\n"Al fin cumples 15," dijo el reflejo con una voz que era la suya pero diferente, más antigua. "Ya podemos hablar."',
+      'El reflejo le contó que era la Guardiana del Espejo, un ser mágico que protegía a su familia desde hace siglos. Cada generación, al cumplir 15 años, la heredera podía finalmente verla.\n\n"¿Protegernos de qué?" preguntó Sofía con voz temblorosa pero curiosa.',
+      'La Guardiana sonrió con calma. "De las dudas. Del miedo a ser diferente. Cada vez que dudes de ti misma, mírate en este espejo y yo te recordaré quién eres realmente." 🌙\n\nDesde esa noche, cada vez que Sofía sentía miedo o inseguridad, miraba al espejo y su reflejo le guiñaba un ojo con complicidad. Ya nunca estuvo sola, y aprendió que el mayor misterio de todos es descubrir tu propio valor.'
+    ]
+  }
+];
+
+// ============================================================
+// ACHIEVEMENTS
+// ============================================================
+const achievementsDefs = [
+  { id:'first_read',    title:'Primer Cuento',        desc:'Lee tu primer cuento',              emoji:'📖', condition: () => storiesRead >= 1 },
+  { id:'reader_5',      title:'Lector Entusiasta',    desc:'Lee 5 cuentos',                     emoji:'📚', condition: () => storiesRead >= 5 },
+  { id:'reader_10',     title:'Ratón de Biblioteca',  desc:'Lee 10 cuentos',                    emoji:'🐭', condition: () => storiesRead >= 10 },
+  { id:'first_story',   title:'Primer Cuento Creado', desc:'Crea tu primer cuento',             emoji:'✍️', condition: () => storiesCreated >= 1 },
+  { id:'writer_3',      title:'Escritor Creativo',    desc:'Crea 3 cuentos',                    emoji:'🌟', condition: () => storiesCreated >= 3 },
+  { id:'writer_5',      title:'Novelista Junior',     desc:'Crea 5 cuentos',                    emoji:'📝', condition: () => storiesCreated >= 5 },
+  { id:'explorer',      title:'Gran Explorador',      desc:'Visita todas las secciones',        emoji:'🧭', condition: () => { try { return JSON.parse(localStorage.getItem('cm_visited')||'[]').length>=4; } catch { return false; } } },
+  { id:'copito_friend', title:'Amigo de Copito',      desc:'Usa el asistente IA felino',        emoji:'🐱', condition: () => { try { return localStorage.getItem('cm_used_ai')==='true'; } catch { return false; } } },
+  { id:'ai_power',      title:'Mago de la IA',        desc:'Envía 10 mensajes a Copito',        emoji:'🪄', condition: () => { try { return parseInt(localStorage.getItem('cm_ai_msgs')||'0')>=10; } catch { return false; } } },
+  { id:'paw_master',    title:'Maestro de Garras',    desc:'Envía 25 mensajes a Copito',        emoji:'🐾', condition: () => { try { return parseInt(localStorage.getItem('cm_ai_msgs')||'0')>=25; } catch { return false; } } },
+];
+
+// ============================================================
+// STARS
+// ============================================================
+function createStars() {
+  const bg = document.getElementById('stars-bg');
+  bg.innerHTML = '';
+  for (let i = 0; i < 30; i++) {
+    const s = document.createElement('div');
+    s.className = 'star absolute rounded-full';
+    s.style.cssText = `width:${Math.random()*4+2}px;height:${Math.random()*4+2}px;top:${Math.random()*100}%;left:${Math.random()*100}%;background:${['#fbbf24','#f472b6','#a78bfa','#38bdf8'][Math.floor(Math.random()*4)]};--dur:${Math.random()*3+2}s;--delay:${Math.random()*3}s;`;
+    bg.appendChild(s);
+  }
+}
+createStars();
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function navigateTo(page) {
+  document.querySelectorAll('.page-section').forEach(s => s.classList.add('hidden'));
+  document.getElementById('page-' + page)?.classList.remove('hidden');
+  document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll(`[data-nav="${page}"]`).forEach(n => n.classList.add('active'));
+  currentPage = page;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  try {
+    let visited = JSON.parse(localStorage.getItem('cm_visited')||'[]');
+    if (!visited.includes(page)) { visited.push(page); localStorage.setItem('cm_visited', JSON.stringify(visited)); }
+  } catch(e) {}
+  if (page === 'library') renderLibrary();
+  if (page === 'achievements') renderAchievements();
+  if (page === 'editor') rotateCopitotip();
+  checkAchievements();
+  lucide.createIcons();
+}
+
+function toggleMobileMenu() {
+  document.getElementById('mobile-menu').classList.toggle('hidden');
+}
+
+// ============================================================
+// DARK MODE
+// ============================================================
+function toggleDarkMode() {
+  isDark = !isDark;
+  document.body.classList.toggle('dark', isDark);
+  document.body.classList.toggle('light', !isDark);
+  document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('hide');
+  t.classList.add('show');
+  setTimeout(() => { t.classList.remove('show'); t.classList.add('hide'); }, 3500);
+}
+
+// ============================================================
+// LIBRARY
+// ============================================================
+function renderLibrary() {
+  const grid = document.getElementById('library-grid');
+  let filtered = sampleStories;
+  if (currentFilter !== 'all') filtered = filtered.filter(s => s.age === currentFilter);
+  if (currentGenreFilter !== 'all') filtered = filtered.filter(s => s.genre === currentGenreFilter);
+  
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="col-span-3 text-center py-16" style="color:var(--text-secondary);">
+      <div class="text-5xl mb-4">🐱</div>
+      <p class="font-heading text-xl font-bold">¡Miau! No hay cuentos con estos filtros.</p>
+      <p class="text-sm mt-2">Prueba con otros filtros o explora todos los cuentos.</p>
+    </div>`;
+    renderUserStoriesSection();
+    return;
+  }
+  
+  grid.innerHTML = filtered.map((s, i) => `
+    <div class="card-hover rounded-2xl overflow-hidden cursor-pointer anim-slide-up" style="animation-delay:${i*0.1}s;background:var(--bg-card);border:1px solid var(--border);" onclick="openStory(${sampleStories.indexOf(s)})">
+      <div class="h-40 flex items-center justify-center text-6xl relative" style="background:${s.gradient};">
+        <span class="anim-float-slow">${s.emoji}</span>
+        <span class="absolute top-3 right-3 px-2 py-1 rounded-full text-xs font-bold text-white bg-black/30">${s.readTime}</span>
+      </div>
+      <div class="p-5">
+        <h3 class="font-heading font-bold text-lg mb-1">${s.title}</h3>
+        <p class="text-sm mb-2" style="color:var(--text-secondary);">por ${s.author}</p>
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-1 rounded-full text-xs font-semibold" style="background:var(--bg-secondary);">${s.age} años</span>
+          <span class="px-2 py-1 rounded-full text-xs font-semibold" style="background:var(--bg-secondary);">${genreLabel(s.genre)}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  renderUserStoriesSection();
+}
+
+function renderUserStoriesSection() {
+  const section = document.getElementById('user-stories-section');
+  const grid = document.getElementById('user-stories-grid');
+  if (!section || !grid) return;
+  if (userStories.length === 0) { section.classList.add('hidden'); return; }
+  section.classList.remove('hidden');
+  const emojis = { fantasia:'🧙', aventura:'⚔️', ciencia:'🚀', misterio:'🔍', humor:'😂', terror:'👻' };
+  const grads = { fantasia:'linear-gradient(135deg,#8b5cf6,#6366f1)', aventura:'linear-gradient(135deg,#f59e0b,#f97316)', ciencia:'linear-gradient(135deg,#06b6d4,#0ea5e9)', misterio:'linear-gradient(135deg,#6366f1,#4f46e5)', humor:'linear-gradient(135deg,#f97316,#f59e0b)', terror:'linear-gradient(135deg,#a855f7,#7e22ce)' };
+  grid.innerHTML = userStories.map((s, i) => `
+    <div class="card-hover rounded-2xl overflow-hidden cursor-pointer" style="background:var(--bg-card);border:1px solid var(--border);" onclick="openUserStory(${i})">
+      <div class="h-32 flex items-center justify-center text-5xl" style="background:${grads[s.genre]||grads.fantasia};">${emojis[s.genre]||'📝'}</div>
+      <div class="p-4">
+        <h3 class="font-heading font-bold mb-1">${s.title||'Sin título'}</h3>
+        <p class="text-xs" style="color:var(--text-secondary);">${s.page_count||1} página(s) · ${s.genre || 'fantasía'}</p>
+        <button onclick="event.stopPropagation();deleteUserStory(${i})" class="mt-2 text-xs text-red-400 hover:text-red-600 font-semibold transition-colors">🗑️ Eliminar</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function genreLabel(g) {
+  return {fantasia:'🧙 Fantasía',aventura:'⚔️ Aventura',ciencia:'🚀 Sci-Fi',misterio:'🔍 Misterio',humor:'😂 Humor',terror:'👻 Terror'}[g]||g;
+}
+
+function filterLibrary(age) {
+  currentFilter = age;
+  document.querySelectorAll('.filter-btn').forEach(b => { b.style.background='var(--bg-card)'; b.style.color='var(--text-primary)'; b.style.border='1px solid var(--border)'; });
+  event.target.style.background='#8b5cf6'; event.target.style.color='white'; event.target.style.border='1px solid #8b5cf6';
+  renderLibrary();
+}
+function filterGenre(genre) {
+  currentGenreFilter = genre;
+  document.querySelectorAll('.genre-btn').forEach(b => { b.style.background='var(--bg-card)'; b.style.color='var(--text-primary)'; b.style.border='1px solid var(--border)'; });
+  event.target.style.background='#ec4899'; event.target.style.color='white'; event.target.style.border='1px solid #ec4899';
+  renderLibrary();
+}
+
+// ============================================================
+// READER
+// ============================================================
+let isReadingSample = true;
+
+function openStory(idx) {
+  isReadingSample = true; currentStoryIndex = idx; currentReadPage = 0;
+  currentReadingStory = sampleStories[idx];
+  renderReader(); navigateTo('reader'); incrementRead();
+  updateCopitorReadingTip();
+}
+function openUserStory(idx) {
+  isReadingSample = false; currentStoryIndex = idx; currentReadPage = 0;
+  currentReadingStory = userStories[idx];
+  renderReader(); navigateTo('reader');
+}
+
+function renderReader() {
+  const story = isReadingSample ? sampleStories[currentStoryIndex] : userStories[currentStoryIndex];
+  if (!story) return;
+  const pages = isReadingSample ? story.pages : (story.content||'').split('\n---\n');
+  const page = pages[currentReadPage] || pages[0] || '';
+  document.getElementById('reader-content').innerHTML = `
+    <div class="text-center mb-6">
+      <div class="text-5xl mb-3">${isReadingSample ? story.emoji : '📝'}</div>
+      <h1 class="font-heading text-3xl font-bold gradient-text">${story.title}</h1>
+      <p class="text-sm mt-1" style="color:var(--text-secondary);">por ${isReadingSample ? story.author : 'Tú'}</p>
+    </div>
+    <div class="text-lg leading-relaxed whitespace-pre-line">${page}</div>
+  `;
+  const total = pages.length;
+  document.getElementById('page-indicator').textContent = `Página ${currentReadPage+1} de ${total}`;
+  document.getElementById('prev-page-btn').style.visibility = currentReadPage===0 ? 'hidden':'visible';
+  document.getElementById('next-page-btn').style.visibility = currentReadPage>=total-1 ? 'hidden':'visible';
+  document.getElementById('fav-icon').textContent = '🤍';
+}
+
+function updateCopitorReadingTip() {
+  const tips = [
+    "¿Sabes qué es lo más mágico de este cuento? ¡Que mientras lo lees, tu imaginación lo hace real! 🐾",
+    "Copito dice: ¡Fíjate bien en cómo describe el lugar el autor! Eso se llama 'ambientación'. 🌟",
+    "Piensa: ¿cómo te sentirías tú si fueras el personaje principal? ¡Eso es empatía! 🐱",
+    "¿Qué parte del cuento te gustó más? ¡Cuéntamelo y charlamos! Haz clic en el 🐱 de arriba.",
+    "Copito recomienda: cuando termines, intenta escribir tu propio cuento con ideas parecidas. ✍️",
+  ];
+  const tip = tips[Math.floor(Math.random() * tips.length)];
+  const el = document.getElementById('copito-tip-text');
+  if (el) el.textContent = tip;
+}
+
+function nextPage() { currentReadPage++; renderReader(); }
+function prevPage() { currentReadPage--; renderReader(); }
+
+function toggleReadingMode() {
+  readingMode = !readingMode;
+  document.getElementById('reader-content').classList.toggle('reading-mode', readingMode);
+  if (isDark) document.getElementById('reader-content').classList.toggle('dark-reading', readingMode);
+  showToast(readingMode ? '📖 Modo lectura activado' : '📖 Modo lectura desactivado');
+}
+function toggleFavorite() {
+  const icon = document.getElementById('fav-icon');
+  icon.textContent = icon.textContent==='🤍' ? '❤️' : '🤍';
+  showToast(icon.textContent==='❤️' ? '❤️ Añadido a favoritos' : '💔 Eliminado de favoritos');
+}
+
+function askCopito() {
+  const story = currentReadingStory;
+  if (story) {
+    toggleAIChat();
+    setTimeout(() => {
+      const input = document.getElementById('chat-input');
+      if (input) input.value = `Estoy leyendo "${story.title}". ¿Puedes contarme algo interesante o hacerme una pregunta sobre este tipo de historia?`;
+    }, 400);
+  } else {
+    toggleAIChat();
+  }
+}
+
+function incrementRead() {
+  storiesRead++;
+  try { localStorage.setItem('cm_stats', JSON.stringify({ storiesRead, storiesCreated, achievements: unlockedAchievements })); } catch(e) {}
+  updateStats(); checkAchievements();
+}
+
+// ============================================================
+// EDITOR
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  const editorContent = document.getElementById('editor-content');
+  if (editorContent) editorContent.addEventListener('input', updateWordCount);
+});
+
+document.getElementById('editor-content').addEventListener('input', updateWordCount);
+
+function updateWordCount() {
+  const text = document.getElementById('editor-content').value.trim();
+  const words = text ? text.split(/\s+/).length : 0;
+  const pages = Math.max(1, Math.ceil(words/250));
+  document.getElementById('word-count').textContent = `${words} palabras · ${pages} página(s)`;
+}
+
+function insertEmoji(emoji) {
+  const ta = document.getElementById('editor-content');
+  const start = ta.selectionStart;
+  ta.value = ta.value.substring(0,start) + emoji + ta.value.substring(ta.selectionEnd);
+  ta.selectionStart = ta.selectionEnd = start + emoji.length;
+  ta.focus(); updateWordCount();
+}
+
+function saveStory() {
+  const title = document.getElementById('editor-title').value.trim();
+  const content = document.getElementById('editor-content').value.trim();
+  if (!title || !content) { showToast('⚠️ Escribe un título y contenido'); return; }
+  const story = {
+    title, content,
+    genre: document.getElementById('editor-genre').value,
+    age_group: document.getElementById('editor-age').value,
+    page_count: Math.max(1, Math.ceil(content.split(/\s+/).length/250)),
+    created_at: new Date().toISOString()
+  };
+  userStories.push(story);
+  storiesCreated++;
+  try {
+    localStorage.setItem('cm_user_stories', JSON.stringify(userStories));
+    localStorage.setItem('cm_stats', JSON.stringify({ storiesRead, storiesCreated, achievements: unlockedAchievements }));
+  } catch(e) {}
+  showToast('🐾 ¡Copito guarda tu cuento con sus patitas mágicas!');
+  document.getElementById('editor-title').value = '';
+  document.getElementById('editor-content').value = '';
+  updateWordCount(); updateStats(); checkAchievements();
+}
+
+function deleteUserStory(idx) {
+  if (!confirm('¿Seguro que quieres eliminar este cuento?')) return;
+  userStories.splice(idx, 1);
+  try { localStorage.setItem('cm_user_stories', JSON.stringify(userStories)); } catch(e) {}
+  renderUserStoriesSection();
+  showToast('🗑️ Cuento eliminado');
+}
+
+function previewStory() {
+  const title = document.getElementById('editor-title').value.trim() || 'Sin título';
+  const content = document.getElementById('editor-content').value.trim() || 'Escribe algo para ver la vista previa...';
+  document.getElementById('reader-content').innerHTML = `
+    <div class="text-center mb-6">
+      <div class="text-5xl mb-3">📝</div>
+      <h1 class="font-heading text-3xl font-bold gradient-text">${title}</h1>
+      <p class="text-sm mt-1" style="color:var(--text-secondary);">Vista previa — Tu cuento</p>
+    </div>
+    <div class="text-lg leading-relaxed whitespace-pre-line">${content}</div>
+  `;
+  document.getElementById('page-indicator').textContent = 'Vista previa';
+  document.getElementById('prev-page-btn').style.visibility = 'hidden';
+  document.getElementById('next-page-btn').style.visibility = 'hidden';
+  document.querySelectorAll('.page-section').forEach(s => s.classList.add('hidden'));
+  document.getElementById('page-reader').classList.remove('hidden');
+}
+
+function rotateCopitotip() {
+  const el = document.getElementById('copito-writing-tip');
+  if (el) el.textContent = writingTips[Math.floor(Math.random() * writingTips.length)];
+}
+
+// ============================================================
+// AI ACTION (Editor Sidebar) — Real Claude AI as Copito
+// ============================================================
+async function aiAction(type) {
+  if (isAILoading) return;
+  try { localStorage.setItem('cm_used_ai','true'); } catch(e) {}
+
+  const prompts = {
+    idea:      'Genera una idea original y emocionante para un cuento infantil. Dame el título, el género y un resumen de 3-4 oraciones de la trama. Sé creativo y diferente, evita los clichés.',
+    continue:  'Escribe el siguiente párrafo para continuar esta historia de forma emocionante y coherente, manteniendo el estilo y el tono del texto.',
+    character: 'Crea un personaje original e interesante para un cuento infantil. Dame su nombre, edad, descripción física, personalidad, poderes o habilidades especiales, su mayor miedo y su sueño más grande.',
+    improve:   'Analiza este texto y dame 3 consejos específicos y prácticos para mejorarlo, con ejemplos concretos de cómo aplicarlos en el cuento.',
+    ending:    'Sugiere 2 posibles finales creativos para esta historia. Que sean diferentes entre sí: uno emotivo y uno con un giro inesperado sorprendente.',
+    title:     'Basándote en el texto del cuento, sugiere 5 títulos creativos, originales y atractivos para el cuento. Que cada uno capture la esencia de la historia de forma diferente.',
+  };
+
+  const currentText = document.getElementById('editor-content').value.trim();
+  const genre = document.getElementById('editor-genre').value;
+  const age = document.getElementById('editor-age').value;
+  
+  let prompt = prompts[type];
+  if (type !== 'idea' && type !== 'character') {
+    prompt += currentText 
+      ? `\n\nTexto del cuento hasta ahora:\n"${currentText.substring(0,600)}${currentText.length>600?'...':''}"` 
+      : '\n\n(El cuento aún no tiene texto — sugiere algo apropiado para el género y edad)';
+  }
+  prompt += `\n\nGénero: ${genre} | Público objetivo: ${age} años`;
+
+  const box = document.getElementById('ai-suggestion');
+  const textEl = document.getElementById('ai-suggestion-text');
+  box.classList.remove('hidden');
+  box.classList.remove('anim-pop');
+  textEl.innerHTML = '<div class="flex items-center gap-2"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span><span class="text-xs ml-1 opacity-70">Copito está pensando... 🐱</span></div>';
+  lastAISuggestion = '';
+
+  isAILoading = true;
+  try {
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: COPITO_SYSTEM_PROMPT,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    if (!response.ok) throw new Error('Error de API');
+    const data = await response.json();
+    const result = data.content?.[0]?.text || '¡Miau! No pude generar una sugerencia. ¡Inténtalo de nuevo!';
+    lastAISuggestion = result;
+    textEl.textContent = result;
+    void box.offsetWidth; // reflow
+    box.classList.add('anim-pop');
+    trackAIUsage();
+    checkAchievements();
+  } catch(err) {
+    textEl.textContent = '⚠️ ' + (err.message.includes('fetch') ? 'Sin conexión a Copito. Verifica tu internet.' : 'Copito tuvo un error. ¡Inténtalo de nuevo! 🐾');
+  } finally {
+    isAILoading = false;
+  }
+}
+
+function applyAISuggestion() {
+  if (!lastAISuggestion) return;
+  const ta = document.getElementById('editor-content');
+  ta.value += (ta.value ? '\n\n' : '') + lastAISuggestion;
+  ta.focus(); updateWordCount();
+  showToast('🐾 ¡Sugerencia de Copito aplicada!');
+}
+
+// ============================================================
+// AI CHAT — Full Copito Conversation
+// ============================================================
+function toggleAIChat() {
+  const chat = document.getElementById('ai-chat');
+  const isOpen = !chat.classList.contains('hidden');
+  chat.classList.toggle('hidden');
+  if (!isOpen) {
+    document.getElementById('chat-input').focus();
+    try { localStorage.setItem('cm_used_ai','true'); } catch(e) {}
+    checkAchievements();
+  }
+  setTimeout(() => lucide.createIcons(), 100);
+}
+
+function clearChatHistory() {
+  chatHistory = [];
+  const container = document.getElementById('chat-messages');
+  container.innerHTML = `
+    <div class="chat-msg-ai mb-4 anim-chat">
+      <div class="bubble inline-block px-4 py-3 max-w-[88%] text-sm leading-relaxed">
+        ¡Miau! Conversación reiniciada 🐾 ¿En qué nueva aventura me necesitas, escritor?
+      </div>
+    </div>
+  `;
+}
+
+async function sendChat() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg || isAILoading) return;
+  input.value = '';
+
+  addChatBubble(msg, true);
+  trackAIUsage();
+
+  // Show typing indicator
+  const typingId = 'typing-' + Date.now();
+  const container = document.getElementById('chat-messages');
+  const typingDiv = document.createElement('div');
+  typingDiv.id = typingId;
+  typingDiv.className = 'chat-msg-ai mb-4 anim-chat';
+  typingDiv.innerHTML = `<div class="bubble inline-block px-4 py-3"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span><span class="text-xs ml-2 opacity-60">Copito escribe...</span></div>`;
+  container.appendChild(typingDiv);
+  container.scrollTop = container.scrollHeight;
+
+  isAILoading = true;
+  setCopitorStatus(true);
+  document.getElementById('chat-input').disabled = true;
+  document.getElementById('chat-send-btn').disabled = true;
+
+  chatHistory.push({ role: 'user', content: msg });
+
+  try {
+    const reply = await callCopitorAPI(msg);
+    chatHistory.push({ role: 'assistant', content: reply });
+    if (chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
+
+    document.getElementById(typingId)?.remove();
+    addChatBubble(reply, false);
+    checkAchievements();
+  } catch(err) {
+    document.getElementById(typingId)?.remove();
+    addChatBubble('¡Miau! 😿 Tuve un problema mágico. ' + (err.message || 'Inténtalo de nuevo.'), false);
+  } finally {
+    isAILoading = false;
+    setCopitorStatus(false);
+    document.getElementById('chat-input').disabled = false;
+    document.getElementById('chat-send-btn').disabled = false;
+    document.getElementById('chat-input').focus();
+  }
+}
+
+async function quickChatAction(msg) {
+  const input = document.getElementById('chat-input');
+  input.value = msg;
+  await sendChat();
+}
+
+function addChatBubble(text, isUser) {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = `${isUser ? 'chat-msg-user text-right' : 'chat-msg-ai'} mb-4 anim-chat`;
+  const htmlText = text.replace(/\n/g, '<br>');
+  div.innerHTML = `<div class="bubble inline-block px-4 py-3 max-w-[88%] text-sm leading-relaxed">${htmlText}</div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function setCopitorStatus(thinking) {
+  const dot = document.getElementById('copito-status-dot');
+  const text = document.getElementById('copito-status-text');
+  if (!dot || !text) return;
+  if (thinking) {
+    dot.style.background = '#f59e0b';
+    text.textContent = '¡Purrr! Pensando... 🐾';
+  } else {
+    dot.style.background = '#22c55e';
+    text.textContent = 'En línea · Powered by Claude';
+  }
+}
+
+function trackAIUsage() {
+  try {
+    const count = parseInt(localStorage.getItem('cm_ai_msgs')||'0') + 1;
+    localStorage.setItem('cm_ai_msgs', String(count));
+    localStorage.setItem('cm_used_ai', 'true');
+  } catch(e) {}
+}
+
+// ============================================================
+// ACHIEVEMENTS
+// ============================================================
+function checkAchievements() {
+  let changed = false;
+  achievementsDefs.forEach(a => {
+    if (!unlockedAchievements.includes(a.id) && a.condition()) {
+      unlockedAchievements.push(a.id);
+      changed = true;
+      setTimeout(() => showToast(`🏆 ¡Logro desbloqueado: ${a.title}! 🐾`), 300);
+    }
+  });
+  if (changed) {
+    try { localStorage.setItem('cm_achievements', JSON.stringify(unlockedAchievements)); } catch(e) {}
+    if (currentPage === 'achievements') renderAchievements();
+  }
+  updateStats();
+}
+
+function renderAchievements() {
+  const grid = document.getElementById('achievements-grid');
+  if (!grid) return;
+  grid.innerHTML = achievementsDefs.map((a, i) => {
+    const unlocked = unlockedAchievements.includes(a.id);
+    return `
+      <div class="rounded-2xl p-5 flex items-center gap-4 anim-slide-up transition-all ${unlocked ? 'achievement-badge' : ''}" style="animation-delay:${i*0.1}s;background:var(--bg-card);border:1px solid var(--border);${unlocked ? '' : 'opacity:0.5;filter:grayscale(1);'}">
+        <div class="text-4xl">${a.emoji}</div>
+        <div class="flex-1">
+          <h3 class="font-heading font-bold">${a.title}</h3>
+          <p class="text-sm" style="color:var(--text-secondary);">${a.desc}</p>
+          <span class="text-xs font-bold mt-1 inline-block ${unlocked ? 'text-green-500' : ''}" style="${unlocked ? '' : 'color:var(--text-secondary);'}">${unlocked ? '✅ Desbloqueado' : '🔒 Bloqueado'}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+  const pct = Math.round((unlockedAchievements.length / achievementsDefs.length) * 100);
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = pct + '%';
+}
+
+function updateStats() {
+  document.getElementById('stat-read').textContent = storiesRead;
+  document.getElementById('stat-created').textContent = storiesCreated;
+  document.getElementById('stat-achievements').textContent = unlockedAchievements.length;
+}
+
+// ============================================================
+// FEATURED STORIES (HOME)
+// ============================================================
+function renderFeatured() {
+  const grid = document.getElementById('featured-stories');
+  const featured = sampleStories.slice(0, 3);
+  grid.innerHTML = featured.map((s, i) => `
+    <div class="card-hover rounded-2xl overflow-hidden cursor-pointer anim-slide-up" style="animation-delay:${i*0.15}s;background:var(--bg-card);border:1px solid var(--border);" onclick="navigateTo('library');setTimeout(()=>openStory(${i}),200)">
+      <div class="h-44 flex items-center justify-center text-7xl relative" style="background:${s.gradient};">
+        <span class="anim-float-slow">${s.emoji}</span>
+        <span class="absolute bottom-3 left-3 px-2 py-1 rounded-full text-xs font-bold text-white bg-black/30">${s.readTime}</span>
+      </div>
+      <div class="p-5">
+        <h3 class="font-heading font-bold text-lg">${s.title}</h3>
+        <p class="text-sm" style="color:var(--text-secondary);">${genreLabel(s.genre)} · ${s.age} años</p>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+try {
+  const saved = JSON.parse(localStorage.getItem('cm_stats')||'{}');
+  if (saved.storiesRead) storiesRead = saved.storiesRead;
+  if (saved.storiesCreated) storiesCreated = saved.storiesCreated;
+  if (saved.achievements) unlockedAchievements = saved.achievements;
+} catch(e) {}
+try {
+  const savedAch = JSON.parse(localStorage.getItem('cm_achievements')||'[]');
+  if (savedAch.length > unlockedAchievements.length) unlockedAchievements = savedAch;
+} catch(e) {}
+try {
+  const savedStories = JSON.parse(localStorage.getItem('cm_user_stories')||'[]');
+  if (Array.isArray(savedStories)) userStories = savedStories;
+} catch(e) {}
+
+renderFeatured();
+updateStats();
+lucide.createIcons();
+</script>
+ </body>
+</html>
